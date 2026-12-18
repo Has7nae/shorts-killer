@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Shorts Killer",
-  "version": "0.8.0",
-  "description": "Защита от YouTube Shorts: мягкий и жёсткий режимы, лимиты, скрытие Shorts, локальная статистика и Telegram-отчёты.",
+  "version": "0.9.0",
+  "description": "Пауза перед Shorts, жёсткая блокировка или наблюдение. Лимит роликов и локальный учёт времени воспроизведения.",
   "permissions": [
     "storage"
   ],
@@ -18,16 +18,21 @@
         "*://youtube.com/*"
       ],
       "js": [
+        "core.js",
         "content.js"
       ],
       "css": [
         "overlay.css"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ],
   "action": {
     "default_popup": "popup.html",
     "default_title": "Shorts Killer"
-  }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "minimum_chrome_version": "110"
 }

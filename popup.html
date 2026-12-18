@@ -1,141 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
   <title>Shorts Killer</title>
-  <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="core.js"></script>
+  <script defer src="popup.js"></script>
 </head>
 <body>
-  <div class="container">
-
-    <!-- ========== ГЛАВНЫЙ ЭКРАН ========== -->
-    <div id="screen-main">
-      <div class="header">
-        <h1>Shorts Killer</h1>
-        <button id="btn-settings" class="btn-icon" title="Настройки">⚙</button>
-      </div>
-      <p class="subtitle">v0.8</p>
-
-      <!-- Статистика -->
-      <section class="card">
-        <h2>Сегодня <span id="reset-info" class="reset-info"></span></h2>
-        <div class="stats-grid">
-          <div class="stat">
-            <div class="stat-value" id="triggers">0</div>
-            <div class="stat-label">попыток</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="blocked">0</div>
-            <div class="stat-label">не продолжено</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="watched">0</div>
-            <div class="stat-label">просмотрено</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="block-rate">0%</div>
-            <div class="stat-label">остановлено</div>
-          </div>
-        </div>
-        <div class="stats-summary">
-          <span>Оценочно сэкономлено</span>
-          <strong><span id="saved">0</span> мин</strong>
-        </div>
-        <div class="stats-summary secondary">
-          <span>За 7 дней</span>
-          <strong><span id="week-blocked">0</span> блокировок</strong>
-        </div>
-      </section>
-
-      <!-- Быстрый переключатель режима -->
-      <section class="card">
-        <h2>Режим</h2>
-        <div class="mode-switch">
-          <label class="mode-option">
-            <input type="radio" name="mode" value="soft" id="mode-soft" />
-            <span>Мягкий</span>
-            <small>Оверлей + вопрос</small>
-          </label>
-          <label class="mode-option">
-            <input type="radio" name="mode" value="hard" id="mode-hard" />
-            <span>Жёсткий</span>
-            <small>Сразу блокирует</small>
-          </label>
-        </div>
-      </section>
-
-      <footer>
-        <small>Оценка сэкономленного времени • Сброс по местному времени в 00:00</small>
-      </footer>
+  <header>
+    <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ff896e"/><path stroke="#271612" stroke-width="5" stroke-linecap="round" d="M15 10l-4 16M25 10l-4 16"/></svg>
+    <h1 id="title">Shorts Killer</h1>
+    <button id="options" aria-label="Настройки" title="Настройки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="20" height="20"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+    </button>
+    <button id="back" hidden>Назад</button>
+  </header>
+  <main id="dashboard">
+    <section class="summary">
+      <div class="row"><span>Время в Shorts сегодня</span><span class="dot" id="day"></span></div>
+      <strong id="duration">—</strong>
+      <div id="chart" aria-label="Время воспроизведения за семь дней"></div>
+      <div class="row chart-note"><span>За 7 дней</span><b id="week">—</b></div>
+    </section>
+    <div class="metrics">
+      <div><b id="attempts">—</b>Открытия</div>
+      <div><b id="grants">—</b>Разрешено</div>
+      <div><b id="blocks">—</b>Блокировки</div>
     </div>
-
-    <!-- ========== ЭКРАН НАСТРОЕК ========== -->
-    <div id="screen-settings" class="hidden">
-      <div class="header">
-        <button id="btn-back" class="btn-icon" title="Назад">←</button>
-        <h1>Настройки</h1>
-        <div style="width: 32px;"></div>
-      </div>
-
-      <!-- Основные настройки -->
-      <section class="card">
-        <h2>Защита</h2>
-
-        <div class="field">
-          <label for="timer">Таймер (секунды)</label>
-          <input type="number" id="timer" min="3" max="60" value="10" />
-        </div>
-
-        <div class="field">
-          <label for="limit">Дневной лимит Shorts</label>
-          <input type="number" id="limit" min="0" max="50" value="5" />
-          <small class="hint">0 = без лимита</small>
-        </div>
-
-        <div class="field checkbox-field">
-          <label class="checkbox-label">
-            <input type="checkbox" id="strict-limit" />
-            <span>Строгий лимит</span>
-          </label>
-          <small class="hint">Нельзя увеличить лимит до завтра</small>
-        </div>
-
-        <div class="field checkbox-field">
-          <label class="checkbox-label">
-            <input type="checkbox" id="hide-shorts-everywhere" />
-            <span>Скрывать Shorts везде</span>
-          </label>
-          <small class="hint">Убирает карточки, полки и пункты Shorts с главной, поиска и подписок. Страница Shorts остаётся под защитой расширения.</small>
-        </div>
-      </section>
-
-      <!-- Telegram -->
-      <section class="card">
-        <h2>Telegram-отчёт</h2>
-
-        <div class="field">
-          <label for="bot-token">Токен бота</label>
-          <input type="password" id="bot-token" placeholder="123456:ABC-DEF..." />
-          <small class="hint">Получить у @BotFather</small>
-        </div>
-
-        <div class="field">
-          <label for="chat-id">Chat ID</label>
-          <input type="text" id="chat-id" placeholder="123456789" />
-          <small class="hint">Узнать у @userinfobot</small>
-        </div>
-
-        <button id="btn-send-report" class="btn-secondary">Отправить отчёт сейчас</button>
-        <div id="tg-status" class="save-status"></div>
-      </section>
-
-      <button id="save-btn" class="btn-primary">Сохранить</button>
-      <div id="save-status" class="save-status"></div>
+    <div class="row"><h2>Режим</h2><span id="limitInfo"></span></div>
+    <div id="modes" role="group" aria-label="Режим работы">
+      <button data-mode="observe">Наблюдение</button>
+      <button data-mode="soft">Мягкий</button>
+      <button data-mode="hard">Жёсткий</button>
     </div>
-
-  </div>
-
-  <script src="popup.js"></script>
+    <p id="description"></p>
+    <button id="export" class="wide">Скачать статистику за 60 дней ↓ CSV</button>
+  </main>
+  <form id="settings" hidden>
+    <section>
+      <label class="row">Пауза перед роликом, с <input type="number" id="timer" min="3" max="60" required></label>
+      <label class="row">Роликов в день <input type="number" id="limit" min="0" max="50" required></label>
+      <p>0 отключает лимит в мягком режиме.</p>
+      <label class="row">Строгий лимит <input type="checkbox" id="strict"></label>
+      <p>После последнего разрешения лимит и переход в наблюдение заблокированы до полуночи.</p>
+      <label class="row">Скрывать карточки Shorts <input type="checkbox" id="hide"></label>
+    </section>
+    <details>
+      <summary>Отчёт в Telegram</summary>
+      <p>Только по кнопке. Токен хранится в профиле браузера без шифрования.</p>
+      <label>Токен бота<input id="token" autocomplete="off" type="password"></label>
+      <label>Chat ID<input id="chat" autocomplete="off" type="text"></label>
+      <button type="button" class="wide" id="report">Отправить сводку за сегодня</button>
+    </details>
+    <button class="wide primary">Сохранить</button>
+  </form>
+  <div id="status" role="status"></div>
 </body>
 </html>

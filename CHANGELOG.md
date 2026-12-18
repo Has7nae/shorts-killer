@@ -5,6 +5,15 @@ All notable changes to **Shorts Killer** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-18
+
+- Add observation mode and a foreground playback timer with daily CSV export.
+- Serialize limit checks and grants in the extension service worker.
+- Pause video behind the prompt. Add an explicit exit action.
+- Replace synthetic saved minutes with measured playback time.
+- Keep legacy counts separate. Store no new video IDs.
+- Refresh the popup and add regression tests.
+
 ## [0.8.0] - 2026-10-11
 
 ### Added
