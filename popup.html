@@ -1,59 +1,244 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-sk-theme="light">
 <head>
   <meta charset="utf-8">
   <title>Shorts Killer</title>
+  <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="rules.js"></script>
   <script defer src="core.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="events.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="ui.js"></script>
   <script defer src="popup.js"></script>
+  <script defer src="profile-ui.js"></script>
+  <script defer src="rule-ui.js"></script>
+  <script defer src="data-ui.js"></script>
+  <script defer src="panel.js"></script>
 </head>
 <body>
   <header>
-    <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ff896e"/><path stroke="#271612" stroke-width="5" stroke-linecap="round" d="M15 10l-4 16M25 10l-4 16"/></svg>
-    <h1 id="title">Shorts Killer</h1>
-    <button id="options" aria-label="Настройки" title="Настройки">
+    <h1 class="sk-brand"><span class="sk-mark" aria-hidden="true"></span><span id="title">Shorts Killer</span></h1>
+    <button id="options" class="sk-button" aria-label="Настройки" title="Настройки">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="20" height="20"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
     </button>
-    <button id="back" hidden>Назад</button>
+    <button id="back" class="sk-button" hidden>Назад</button>
   </header>
-  <main id="dashboard">
-    <section class="summary">
-      <div class="row"><span>Время в Shorts сегодня</span><span class="dot" id="day"></span></div>
+  <nav id="panel-nav" aria-label="Панель управления" hidden>
+    <button class="sk-button" type="button" data-screen="dashboard">Обзор</button>
+    <button class="sk-button" type="button" data-screen="profiles-screen">Профили</button>
+    <button class="sk-button" type="button" data-screen="analytics">Аналитика</button>
+    <button class="sk-button" type="button" data-screen="settings">Настройки</button>
+    <button class="sk-button" type="button" data-screen="data">Данные</button>
+  </nav>
+  <p id="protection-info" hidden></p>
+  <main id="dashboard" hidden>
+    <section class="sk-card summary">
+      <div class="sk-row"><span>Время в Shorts сегодня</span><span class="dot" id="day"></span></div>
       <strong id="duration">—</strong>
-      <div id="chart" aria-label="Время воспроизведения за семь дней"></div>
-      <div class="row chart-note"><span>За 7 дней</span><b id="week">—</b></div>
+      <div id="chart" class="sk-chart" aria-label="Время воспроизведения за семь дней"></div>
+      <div id="chart-note" class="sk-caption">
+        <div class="sk-row"><span>За 7 дней</span><b id="week">—</b></div>
+        <output hidden></output>
+      </div>
     </section>
-    <div class="metrics">
+    <div class="sk-metrics">
       <div><b id="attempts">—</b>Открытия</div>
-      <div><b id="grants">—</b>Разрешено</div>
+      <div><b id="views">—</b>Просмотры</div>
       <div><b id="blocks">—</b>Блокировки</div>
     </div>
-    <div class="row"><h2>Режим</h2><span id="limitInfo"></span></div>
-    <div id="modes" role="group" aria-label="Режим работы">
-      <button data-mode="observe">Наблюдение</button>
-      <button data-mode="soft">Мягкий</button>
-      <button data-mode="hard">Жёсткий</button>
-    </div>
+    <div class="sk-row"><label for="active-profile">Активный профиль</label><span id="limitInfo"></span></div>
+    <select id="active-profile" class="sk-field"></select>
     <p id="description"></p>
-    <button id="export" class="wide">Скачать статистику за 60 дней ↓ CSV</button>
-  </main>
-  <form id="settings" hidden>
-    <section>
-      <label class="row">Пауза перед роликом, с <input type="number" id="timer" min="3" max="60" required></label>
-      <label class="row">Роликов в день <input type="number" id="limit" min="0" max="50" required></label>
-      <p>0 отключает лимит в мягком режиме.</p>
-      <label class="row">Строгий лимит <input type="checkbox" id="strict"></label>
-      <p>После последнего разрешения лимит и переход в наблюдение заблокированы до полуночи.</p>
-      <label class="row">Скрывать карточки Shorts <input type="checkbox" id="hide"></label>
-    </section>
-    <details>
-      <summary>Отчёт в Telegram</summary>
-      <p>Только по кнопке. Токен хранится в профиле браузера без шифрования.</p>
-      <label>Токен бота<input id="token" autocomplete="off" type="password"></label>
-      <label>Chat ID<input id="chat" autocomplete="off" type="text"></label>
-      <button type="button" class="wide" id="report">Отправить сводку за сегодня</button>
+    <p id="prior-grants" hidden></p>
+    <button id="manage-profiles" class="sk-button wide">Управлять профилями</button>
+    <a id="open-panel" class="sk-button wide" href="popup.html?panel=1" target="_blank" rel="noopener">Панель управления</a>
+    <details class="sk-card">
+      <summary>Период выгрузки CSV</summary>
+      <p>Оставь даты пустыми, чтобы выгрузить всю историю.</p>
+      <label class="profile-field">С даты <input id="export-from" class="sk-field" type="date"></label>
+      <label class="profile-field">По дату <input id="export-to" class="sk-field" type="date"></label>
     </details>
-    <button class="wide primary">Сохранить</button>
+    <button id="export" class="sk-button wide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Скачать историю в CSV</button>
+  </main>
+  <section id="analytics" hidden>
+    <h2>Аналитика</h2>
+    <form id="analytics-period" class="sk-card panel-controls">
+      <label>С даты <input id="analytics-from" class="sk-field" type="date" required></label>
+      <label>По дату <input id="analytics-to" class="sk-field" type="date" required></label>
+      <label>Профиль <select id="analytics-profile" class="sk-field"></select></label>
+      <button class="sk-button sk-primary">Показать</button>
+    </form>
+    <section class="sk-card">
+      <h3 id="period-title"></h3>
+      <dl id="period-totals" class="panel-metrics"></dl>
+    </section>
+    <section class="sk-card">
+      <div class="panel-controls">
+        <h3>Календарь</h3>
+        <label>Месяц <input id="calendar-month" class="sk-field" type="month"></label>
+      </div>
+      <p>● Есть просмотр · ○ Без просмотра · — Нет данных</p>
+      <div class="calendar-grid" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+      <div id="calendar-days" class="calendar-grid"></div>
+      <p id="calendar-detail" role="status"></p>
+    </section>
+    <section class="sk-card" id="activity-hours">
+      <h3>Часы активности</h3>
+      <div id="hour-chart" class="sk-chart panel-chart" aria-label="Активное время по часам"></div>
+      <div id="hour-note"><p class="sk-row"></p><output hidden></output></div>
+    </section>
+    <section class="sk-card" id="weekly-comparison">
+      <h3>Две последние завершённые недели</h3>
+      <div id="comparison-chart" class="sk-chart panel-chart" aria-label="Время по неделям"></div>
+      <div id="comparison-note"><p class="sk-row"></p><output hidden></output></div>
+    </section>
+    <div id="analytics-details" class="panel-grid">
+      <section class="sk-card"><h3>Сеансы</h3><div id="analytics-sessions"></div></section>
+      <section class="sk-card"><h3>Причины открытия</h3><dl id="analytics-reasons" class="panel-metrics"></dl></section>
+      <section class="sk-card"><h3>По профилям</h3><dl id="analytics-profiles" class="panel-metrics"></dl></section>
+      <section class="sk-card"><h3>Лимиты и расход за день</h3><div id="analytics-limits"></div></section>
+    </div>
+  </section>
+  <section id="data" hidden>
+    <h2>Данные и конфиденциальность</h2>
+    <section class="sk-card">
+      <h3>Локальное хранилище</h3>
+      <p id="data-usage"></p>
+      <p id="retention-current"></p>
+      <form id="retention-form">
+        <fieldset id="retention-fields" class="data-fields">
+          <label class="profile-field">Срок хранения, дней <input class="sk-field" id="retention-days" type="number" min="1" step="1" placeholder="Без срока"></label>
+          <p>Пустое поле оставляет историю без срока. Записи старше выбранного срока удаляются.</p>
+          <button class="sk-button">Сохранить срок</button>
+        </fieldset>
+      </form>
+    </section>
+    <section class="sk-card">
+      <h3>Резервная копия</h3>
+      <p>JSON сохраняет настройки, профили и статистику. Реквизиты Telegram хранятся отдельно.</p>
+      <button class="sk-button" type="button" id="backup-download">Скачать копию</button>
+      <label class="data-file">Файл для восстановления <input class="sk-field" id="backup-file" type="file" accept=".json,application/json"></label>
+      <div id="backup-confirmation" hidden>
+        <p id="backup-summary"></p>
+        <p>Восстановление заменит настройки, профили и статистику. Отправка в Telegram выключится. Перед заменой можно скачать копию текущих данных.</p>
+        <button class="sk-button sk-primary" type="button" id="backup-restore">Заменить данные</button>
+        <button class="sk-button" type="button" id="backup-cancel">Отмена</button>
+      </div>
+    </section>
+    <section class="sk-card">
+      <h3>Очистка истории</h3>
+      <form id="history-form">
+        <fieldset id="history-fields" class="data-fields">
+          <div class="panel-controls">
+            <label>С даты <input class="sk-field" id="clear-from" type="date" required></label>
+            <label>По дату включительно <input class="sk-field" id="clear-to" type="date" required></label>
+          </div>
+          <button class="sk-button" type="submit">Очистить период</button>
+          <button class="sk-button" type="button" id="clear-all">Очистить всю историю</button>
+        </fieldset>
+      </form>
+    </section>
+    <section class="sk-card">
+      <h3>Сброс настроек</h3>
+      <p>Будут удалены собственные профили и реквизиты Telegram. История просмотров сохранится.</p>
+      <button class="sk-button" type="button" id="reset-settings">Сбросить настройки</button>
+    </section>
+  </section>
+  <form id="settings" hidden>
+    <section class="sk-card">
+      <label class="sk-row">Тема
+        <select id="theme" class="sk-field">
+          <option value="system">Системная</option>
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+        </select>
+      </label>
+    </section>
+    <details class="sk-card">
+      <summary>Уведомления</summary>
+      <div id="notice-settings"></div>
+      <p>Порог предупреждения — минута или один ролик до лимита или перерыва, пять минут до запрета по расписанию.</p>
+      <p id="notice-permission" role="status"></p>
+      <button type="button" class="sk-button wide" id="allow-notices" hidden>Разрешить системные уведомления</button>
+    </details>
+    <details class="sk-card">
+      <summary>Отчёт в Telegram</summary>
+      <label class="sk-row">Включить отправку <input id="telegram-enabled" type="checkbox"></label>
+      <label>Токен бота<input class="sk-field" id="token" autocomplete="off" type="password"></label>
+      <label>Chat ID<input class="sk-field" id="chat" autocomplete="off" type="text"></label>
+      <label class="sk-row">Автоотчёт за завершённую неделю <input id="telegram-weekly" type="checkbox"></label>
+      <p>Токен хранится в профиле браузера без шифрования. Сохрани настройки перед отправкой отчёта.</p>
+      <label>Период отчёта <select id="report-period" class="sk-field">
+        <option value="day">День</option><option value="week">Неделя</option><option value="month">Месяц</option>
+      </select></label>
+      <button type="button" class="sk-button wide" id="report">Отправить сводку</button>
+      <button type="button" class="sk-button wide" id="delete-telegram">Удалить реквизиты</button>
+      <p id="weekly-status"></p>
+    </details>
+    <button class="sk-button wide sk-primary">Сохранить</button>
+  </form>
+  <section id="profiles-screen" hidden>
+    <h2 id="profiles-title">Выбери профиль</h2>
+    <p id="profiles-hint"></p>
+    <div id="profile-list"></div>
+    <button id="new-profile" class="sk-button wide">Создать свой</button>
+  </section>
+  <form id="profile-editor" hidden>
+    <section class="sk-card">
+      <label class="profile-field">Название
+        <input id="profile-name" class="sk-field" maxlength="80" required>
+      </label>
+      <label class="profile-field">Режим
+        <select id="profile-mode" class="sk-field">
+          <option value="soft">Контроль</option>
+          <option value="observe">Наблюдение</option>
+          <option value="hard">Полная блокировка</option>
+        </select>
+      </label>
+      <div id="profile-current-fields"></div>
+      <p>0 отключает соответствующий таймер или лимит. Чтобы включить перерыв, задай длительность и хотя бы один порог.</p>
+      <details>
+        <summary>Расписание</summary>
+        <label class="profile-field">Включить расписание <input id="schedule-enabled" type="checkbox"></label>
+        <div id="schedule-fields" hidden>
+          <label class="profile-field">Доступ к Shorts
+            <select id="schedule-mode" class="sk-field">
+              <option value="block">Запретить в эти часы</option>
+              <option value="allow">Разрешить в эти часы</option>
+            </select>
+          </label>
+          <p>Время местное. Ночной интервал начинается в отмеченный день и заканчивается на следующий.</p>
+          <div id="schedule-rules"></div>
+          <button type="button" class="sk-button wide" id="schedule-add">Добавить интервал</button>
+        </div>
+      </details>
+      <details>
+        <summary>Постепенное сокращение</summary>
+        <p>Цель заменяет обычный лимит того же типа. Нулевая цель полностью закрывает просмотр по этому лимиту.</p>
+        <div id="goal-fields"></div>
+      </details>
+      <label class="profile-field">Защита настроек
+        <select id="profile-protection" class="sk-field">
+          <option value="normal">Обычная</option>
+          <option value="strict">Строгая</option>
+          <option value="fixed">Фиксированная</option>
+        </select>
+      </label>
+      <div id="profile-fixed-fields" hidden></div>
+      <p id="profile-protection-hint"></p>
+    </section>
+    <section id="profile-confirm" class="sk-card" hidden>
+      <h2>Значения выше рекомендаций</h2>
+      <ul id="profile-warnings"></ul>
+      <div class="sk-row">
+        <button type="button" class="sk-button" id="change-values">Изменить</button>
+        <button type="button" class="sk-button sk-primary" id="confirm-values">Сохранить</button>
+      </div>
+    </section>
+    <button class="sk-button wide sk-primary" id="save-profile">Сохранить профиль</button>
   </form>
   <div id="status" role="status"></div>
 </body>

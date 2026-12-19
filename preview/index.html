@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru" data-sk-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorts Killer · Макеты интерфейса</title>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="../ui.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <strong>Макеты <span>1.0</span></strong>
+    <nav aria-label="Экраны расширения">
+      <button data-go="start">Первый запуск</button>
+      <button data-go="popup">Окно</button>
+      <button data-go="panel">Панель</button>
+      <button data-go="question">Вопрос</button>
+      <button data-go="break">Перерыв</button>
+      <button data-go="end">Итог</button>
+    </nav>
+    <select id="theme" class="sk-field" aria-label="Тема оформления">
+      <option value="system">Системная</option>
+      <option value="light">Светлая</option>
+      <option value="dark">Тёмная</option>
+    </select>
+  </header>
+  <main>
+    <section id="start" class="surface" aria-label="Первый запуск">
+      <div class="poster">
+        <div class="sk-brand"><span class="sk-mark"></span>Shorts Killer</div>
+        <h1>Твоё время.<br>Твои правила.</h1>
+        <p>Выбери, сколько времени хочешь проводить в Shorts.</p>
+      </div>
+      <div class="choices">
+        <h2>Выбери профиль</h2>
+        <p>Любой профиль можно настроить под себя.</p>
+        <div role="group" id="presets" aria-label="Готовые профили"></div>
+        <div class="sk-row actions">
+          <button class="sk-button" id="create">Создать свой</button>
+          <button class="sk-button sk-primary" id="start-next">Продолжить <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="surface" aria-label="Сводка и настройки" hidden>
+      <div class="sk-row dashboard-head">
+        <div class="sk-brand"><span class="sk-mark"></span>Shorts Killer</div>
+        <button class="sk-button" id="open-settings" data-go="panel">Настроить</button>
+        <label id="state-control" class="sk-caption">Данные макета
+          <select class="sk-field" id="state">
+            <option value="normal">Обычный день</option>
+            <option value="empty">Пустая история</option>
+            <option value="limit">Лимит исчерпан</option>
+            <option value="locked">Защита активна</option>
+          </select>
+        </label>
+      </div>
+      <div class="overview-grid">
+        <article class="sk-card activity">
+          <div class="sk-row"><h2>Сегодня в Shorts</h2><span class="sk-tag">18 декабря</span></div>
+          <strong id="duration"></strong>
+          <div id="chart" class="sk-chart" aria-label="Минуты за последние семь дней"></div>
+          <p id="empty" hidden>Здесь появится график после первого просмотра.</p>
+          <div id="chart-note" class="sk-caption">
+            <div class="sk-row"><span>За 7 дней</span><strong id="week"></strong></div>
+            <output hidden></output>
+          </div>
+          <div class="sk-metrics">
+            <div><b id="opens"></b>Открытия</div>
+            <div><b id="views"></b>Просмотры</div>
+            <div><b id="blocks"></b>Блокировки</div>
+          </div>
+        </article>
+        <article class="sk-card profile">
+          <label for="profile">Активный профиль</label>
+          <select class="sk-field" id="profile" aria-describedby="profile-name"></select>
+          <p id="profile-name" class="sk-caption" hidden></p>
+          <div id="remaining"></div>
+          <p id="notice" role="status"></p>
+          <button class="sk-button sk-primary" id="show-limit" data-go="end" hidden>Экран завершения</button>
+        </article>
+        <form class="sk-card" id="limits">
+          <div class="sk-row"><h2>Дневные лимиты</h2><span class="sk-caption">0 отключает лимит</span></div>
+          <div class="fields">
+            <label id="name-row" hidden>Название профиля<input id="name" class="sk-field" maxlength="80"></label>
+            <label>Минут в день<input id="minutes" class="sk-field" type="number" min="0" required></label>
+            <label>Роликов в день<input id="count" class="sk-field" type="number" min="0" required></label>
+            <button type="submit" class="sk-button sk-primary" id="save">Сохранить</button>
+          </div>
+          <p id="feedback" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="prompt" class="sk-dialog" aria-label="Окно на YouTube" hidden>
+      <div class="sk-row"><div class="sk-brand"><span class="sk-mark"></span>Shorts Killer</div><span class="sk-tag" id="tag"></span></div>
+      <div id="question">
+        <h2>Почему ты открыл Shorts?</h2>
+        <p>Выбери один ответ перед просмотром.</p>
+        <div id="answers" role="group" aria-label="Причина открытия">
+          <button class="sk-button">Хочу отдохнуть</button>
+          <button class="sk-button">Скучно</button>
+          <button class="sk-button">Открыл по привычке</button>
+        </div>
+      </div>
+      <div id="break" hidden>
+        <h2>Время передохнуть</h2>
+        <div class="clock">04:32</div>
+        <p>После 15 минут просмотра — 5 минут отдыха. Обычные видео доступны.</p>
+      </div>
+      <div id="end" hidden>
+        <h2>Дневной лимит исчерпан</h2>
+        <p id="end-reason"></p>
+        <div class="sk-metrics">
+          <div><b id="end-time"></b>Сегодня</div>
+          <div><b id="end-views"></b>Просмотры</div>
+        </div>
+      </div>
+      <div id="result" hidden><h2 id="result-title"></h2><p>Демонстрация завершена. В этом макете YouTube не открывается.</p></div>
+      <button class="sk-button sk-primary" id="home">На главную YouTube</button>
+      <button class="sk-button" id="watch" disabled>Посмотреть ролик</button>
+      <button class="sk-button sk-primary" id="again" data-go="panel" hidden>К панели управления</button>
+    </section>
+  </main>
+  <footer>Демонстрационные данные · Изменения действуют до перезагрузки страницы</footer>
+</body>
+</html>

@@ -1,11 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Shorts Killer",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Пауза перед Shorts, жёсткая блокировка или наблюдение. Лимит роликов и локальный учёт времени воспроизведения.",
   "permissions": [
-    "storage"
+    "storage",
+    "alarms"
   ],
+  "optional_permissions": ["notifications"],
   "host_permissions": [
     "*://www.youtube.com/*",
     "*://youtube.com/*",
@@ -18,10 +20,13 @@
         "*://youtube.com/*"
       ],
       "js": [
+        "rules.js",
         "core.js",
+        "ui.js",
         "content.js"
       ],
       "css": [
+        "ui.css",
         "overlay.css"
       ],
       "run_at": "document_start"

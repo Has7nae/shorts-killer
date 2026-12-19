@@ -5,6 +5,25 @@ All notable changes to **Shorts Killer** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - pre-release, 2026-12-19
+
+### Added
+
+- Five built-in profiles and custom settings for independent daily time and view limits.
+- Questions, mandatory breaks, weekly schedules, gradual reduction and timed settings protection.
+- A management panel with a calendar, playback analytics and date-filtered CSV export.
+- Per-event local notifications, optional Telegram reports and validated JSON backups.
+
+### Changed
+
+- Count a view once at three seconds of active playback and share daily consumption across tabs and profiles.
+- Preserve 0.9.0 permissions as separate historical counters during migration.
+
+### Verification
+
+- Verified installation from the local ZIP and both daily limits on a controlled player in Edge.
+- The full manual browser matrix remains open. See [TESTING.md](TESTING.md).
+
 ## [0.9.0] - 2026-12-18
 
 - Add observation mode and a foreground playback timer with daily CSV export.

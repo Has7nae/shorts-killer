@@ -1,0 +1,117 @@
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: radial-gradient(var(--sk-line) 1px, transparent 1px) 0 0/19px 19px, var(--sk-page);
+}
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 3.2vw; background: var(--sk-card); border-bottom: 1px solid var(--sk-line);
+}
+.toolbar strong { font-size: 15px; letter-spacing: -.02em }
+.toolbar strong span { color: var(--sk-muted); font-weight: 400 }
+.toolbar nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px }
+.toolbar nav button {
+  background: transparent; padding: 9px 14px; border: 0; border-radius: 10px;
+  color: var(--sk-muted); font-size: 14px; font-weight: 600;
+}
+.toolbar nav button:hover { background: var(--sk-soft) }
+.toolbar nav button[aria-current] { color: var(--sk-accent); background: var(--sk-active) }
+main { display: grid; place-items: center; flex: 1; padding: 38px 20px; grid-template-columns: minmax(0, 1fr) }
+footer { color: var(--sk-muted); text-align: center; font-size: 12px; padding: 0 20px 20px }
+.surface {
+  border-radius: 26px; border: 1px solid var(--sk-line);
+  box-shadow: 0 20px 64px #16213414, var(--sk-shadow); background: var(--sk-card);
+}
+#start { display: grid; grid-template-columns: 39% minmax(0, 1fr); width: min(940px,100%) }
+.poster {
+  padding: 38px 32px; border-radius: 25px 0 0 25px;
+  color: #242331; background: #ffdec0 url(coast.svg) center bottom / 100% auto no-repeat;
+}
+.poster h1 { font-size: clamp(29px, 3.2vw, 42px); margin: 42px 0 14px; letter-spacing: -.055em; line-height: 1.05 }
+.poster p { color: #5c4036; font-size: 16px; max-width: 260px }
+.choices { padding: 38px 42px }
+.choices h2 { font-size: 29px; letter-spacing: -.04em }
+.choices p { margin-top: 6px; font-size: 15px }
+#presets { display: grid; gap: 9px; margin: 25px 0 }
+#presets button {
+  display: grid; align-items: center; gap: 14px; grid-template-columns: 38px 1fr 18px;
+  text-align: left; padding: 12px 16px; font-size: 15px;
+}
+#presets button::after {
+  content: ""; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--sk-input);
+}
+#presets button[aria-pressed=true] { border-color: var(--sk-accent); background: var(--sk-active) }
+#presets button[aria-pressed=true]::after { border: 5px solid var(--sk-accent); background: var(--sk-card) }
+#presets svg { padding: 8px; border-radius: 11px; background: var(--sk-soft) }
+#presets button[aria-pressed=true] svg { background: var(--sk-card); color: var(--sk-accent) }
+#presets small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--sk-muted) }
+.actions .sk-button { flex: 1; min-height: 44px }
+.actions span { font-size: 17px }
+#overview { background: var(--sk-page); padding: 28px; width: min(940px,100%) }
+.dashboard-head { margin: 0 2px 24px; flex-wrap: wrap }
+#state { margin-left: 8px }
+.overview-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px }
+.overview-grid .sk-card { min-width: 0; padding: 24px }
+.overview-grid h2, label[for=profile] { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.02em }
+#duration { display: block; font-size: 40px; font-weight: 650; letter-spacing: -.05em; margin: 6px 0 }
+#chart { margin: 10px 0 }
+#empty { display: grid; place-items: center; min-height: 100px; text-align: center; margin: 10px 0; padding: 16px; background: var(--sk-page); border-radius: 12px }
+.sk-caption strong { color: var(--sk-ink) }
+.activity .sk-metrics { border-top: 1px solid var(--sk-line); padding-top: 15px; margin-top: 15px }
+#profile { width: 100%; margin-top: 14px }
+#profile-name { margin-top: 8px }
+#remaining > div { margin: 24px 0 8px; font-size: 14px }
+#remaining progress { width: 100%; height: 9px; display: block; appearance: none; border: none; background: var(--sk-soft); border-radius: 5px; overflow: hidden }
+#remaining progress::-webkit-progress-bar { background: var(--sk-soft) }
+#remaining progress::-webkit-progress-value { background: var(--sk-fill); border-radius: 5px }
+#notice { margin: 22px 0 10px }
+#limits { grid-column: 1/-1 }
+.fields { display: flex; gap: 16px; margin-top: 18px; align-items: end; flex-wrap: wrap }
+.fields label { flex: 1 1 134px; color: var(--sk-muted); font-size: 13px }
+.fields .sk-field { width: 100%; display: block; margin-top: 6px; color: var(--sk-ink); min-height: 40px }
+#feedback:not(:empty) { margin-top: 12px; color: var(--sk-accent) }
+#overview.compact { width: min(376px,100%); padding: 18px; border-radius: 20px }
+.compact .dashboard-head { margin-bottom: 16px }
+.compact .overview-grid { grid-template-columns: 1fr; gap: 12px }
+.compact .sk-card { padding: 16px }
+.compact #duration { font-size: 32px }
+.compact #chart { height: 82px }
+.compact #remaining > div { margin-top: 12px }
+.compact #notice { margin: 10px 0 0; font-size: 13px }
+#answers { margin-bottom: 14px }
+#answers button { justify-content: start; font-weight: 500; margin: 0 0 7px; min-height: 40px }
+#answers button[aria-pressed=true] { background: var(--sk-active); color: var(--sk-accent); border-color: var(--sk-accent) }
+#end .sk-metrics { padding: 18px 0; border-block: 1px solid var(--sk-line); margin-bottom: 12px }
+.clock { font-size: 50px; line-height: 1.1; font-weight: 650; color: var(--sk-accent); margin-bottom: 18px; letter-spacing: -.05em }
+@media (max-width: 950px) {
+  .toolbar { flex-wrap: wrap; gap: 10px }
+  .toolbar nav { order: 1; width: 100% }
+  .choices { padding: 28px }
+  .poster { padding: 32px 22px }
+}
+@media (min-width: 951px) and (max-height: 800px) {
+  main { padding-block: 14px }
+  .toolbar { padding-block: 9px }
+  footer { padding-bottom: 10px }
+  .dashboard-head { margin-bottom: 16px }
+  #overview { padding: 20px }
+  .overview-grid .sk-card { padding: 20px }
+  .poster h1 { margin-top: 30px }
+  .choices { padding-block: 30px }
+}
+@media (max-width: 760px) {
+  #start, .overview-grid { grid-template-columns: 1fr }
+  #start { max-width: 520px }
+  .poster { padding: 24px; border-radius: 25px 25px 0 0; background-size: 36% auto; background-position: right bottom }
+  .poster h1 { margin-top: 20px; max-width: 66%; font-size: 26px }
+  .poster p { display: none }
+  main { padding: 18px 12px }
+  .toolbar nav button { font-size: 13px; padding: 7px }
+  .choices, #overview, .overview-grid .sk-card { padding: 16px }
+  #presets button { padding: 10px; gap: 9px }
+  .choices h2 { font-size: 24px }
+  .dashboard-head, .sk-row { flex-wrap: wrap }
+  #limits .sk-row { flex-direction: column; align-items: start }
+  .actions { flex-direction: column }
+  .actions .sk-button { width: 100% }
+  .actions #start-next { order: -1 }
+}

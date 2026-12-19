@@ -1,7 +1,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const modes = [...document.querySelectorAll("[data-mode]")];
-let state, busy = false, expanded = false;
+const panel = location.search === "?panel=1";
+let state, busy = false, currentScreen = "dashboard";
+let initialized = false;
 
 function message(text = "") { $("status").textContent = text; }
 async function rpc(type, payload = {}) {
@@ -10,124 +11,183 @@ async function rpc(type, payload = {}) {
   return r;
 }
 function chart(today) {
-  const nodes = [];
-  let sum = 0;
-  const days = Array.from({ length: 7 }, (_, i) => SK.offset(today, i - 6));
-  const values = days.map(day => SK.total(state.days[day], "ms"));
-  const peak = Math.max(1, ...values);
-  for (const [i, day] of days.entries()) {
-    sum += values[i];
-    const date = new Date(day + "T12:00:00");
-    const btn = document.createElement("button");
-    const bar = document.createElement("i");
-    bar.style.height = Math.max(3, Math.round(47 * values[i] / peak)) + "px";
-    if (!state.days[day]) bar.style.opacity = ".28";
-    const measured = state.days[day] ? SK.duration(values[i]) : "нет записей";
-    btn.title = date.toLocaleDateString("ru-RU") + " · " + measured;
-    btn.setAttribute("aria-label", btn.title);
-    btn.append(bar, date.toLocaleDateString("ru-RU", { weekday: "short" }));
-    nodes.push(btn);
-  }
-  $("chart").replaceChildren(...nodes);
-  $("week").textContent = SK.duration(sum);
+  const week = SKAnalytics.week(state, today);
+  const days = week.days.map(row => {
+    const date = new Date(row.date + "T12:00:00");
+    const missing = row.status === "missing";
+    return {
+      value: row.ms, missing, label: date.toLocaleDateString("ru-RU", { weekday: "short" }),
+      title: date.toLocaleDateString("ru-RU") + " · " + (missing ? "нет записей" : SK.duration(row.ms))
+    };
+  });
+  SKUI.chart($("chart"), days, $("chart-note"));
+  $("week").textContent = SK.duration(week.ms);
 }
 function render() {
-  const today = SK.dateKey(), row = state.days[today], c = state.config;
-  $("duration").textContent = SK.duration(SK.total(row, "ms"));
+  const today = SK.dateKey(), row = SKAnalytics.day(state, today), c = state.config;
+  SKUI.theme(currentScreen === "settings" ? $("theme").value : c.theme);
+  $("duration").textContent = SK.duration(row.ms);
   $("day").textContent = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-  $("attempts").textContent = SK.total(row, "attempts") + (state.legacy[today]?.attempts || 0);
-  $("grants").textContent = SK.used(state, today);
-  $("blocks").textContent = SK.total(row, "blocks");
-  $("limitInfo").textContent = state.locked ? "Лимит до 00:00" :
-    c.mode === "soft" && c.dailyLimit ? "Разрешено " + SK.used(state, today) + " из " + c.dailyLimit : "";
-  for (const b of modes) {
-    b.setAttribute("aria-pressed", String(b.dataset.mode === c.mode));
-    b.disabled = !!state.locked && b.dataset.mode === "observe";
-  }
+  $("attempts").textContent = row.attempts;
+  $("views").textContent = row.views;
+  $("blocks").textContent = row.blocks;
+  $("limitInfo").textContent = c.mode === "soft" ? SKUI.remainingText(SK.remaining(state, today)) : "";
+  const prior = row.priorGrants;
+  $("prior-grants").hidden = !prior;
+  $("prior-grants").textContent = "Прежние разрешения за сегодня — " + prior;
+  const lock = SK.protectionText(SK.protection(state));
+  const lockChanged = $("protection-info").textContent !== lock;
+  $("protection-info").textContent = lock;
+  $("protection-info").hidden = !lock;
+  renderActiveProfile(!!lock);
+  if (lockChanged && currentScreen === "profiles-screen") renderProfileList();
   $("description").textContent = {
     observe: "Только замер времени в активной вкладке. Паузы, лимит и скрытие карточек отключены.",
-    soft: "Пауза " + c.timerSeconds + " с перед роликом. Реши, стоит ли продолжать. Время на паузе не учитывается.",
+    soft: c.timerSeconds ? "Пауза " + c.timerSeconds + " с перед роликом." :
+      c.question === "off" ? "Просмотр начинается сразу. Настроенные лимиты и перерывы действуют." :
+        "Перед просмотром появится вопрос.",
     hard: "При открытии Shorts сразу возвращает на главную YouTube. Обычные видео доступны."
   }[c.mode];
   chart(today);
+  if (currentScreen === "analytics") renderAnalytics();
+  if (currentScreen === "data") renderData();
 }
 async function refresh(fields = false) {
   const r = await rpc("read");
   state = r.state;
   if (fields) {
     const c = state.config;
-    $("timer").value = c.timerSeconds;
-    $("limit").value = c.dailyLimit;
-    $("strict").checked = c.strictLimit;
-    $("hide").checked = c.hideShortsEverywhere;
-    $("strict").disabled = $("limit").disabled = !!state.locked;
+    $("theme").value = c.theme || "system";
     $("token").value = r.telegram?.botToken || "";
     $("chat").value = r.telegram?.chatId || "";
+    const telegram = SKEvents.telegram(r.telegram);
+    $("telegram-enabled").checked = telegram.enabled;
+    $("telegram-weekly").checked = telegram.weekly;
+    for (const [key, value] of Object.entries(SKEvents.settings(r.notificationSettings))) {
+      noticeFields[key].value = value;
+    }
+    updateTelegramFields();
+    await updateNoticePermission();
   }
+  $("weekly-status").textContent = r.telegram?.weekly && r.delivery?.telegramStatus === "failed" ?
+    "Последняя недельная отправка не удалась. Сводку можно отправить вручную." : "";
   render();
+  if (currentScreen === "data") await updateDataInfo();
+  if (!initialized) {
+    initialized = true;
+    screen(state.activeProfileId ? "dashboard" : "profiles-screen");
+  }
 }
-function screen(open) {
-  expanded = open;
-  $("settings").hidden = $("back").hidden = !open;
-  $("dashboard").hidden = $("options").hidden = open;
-  $("title").textContent = open ? "Настройки" : "Shorts Killer";
+function screen(next) {
+  if (currentScreen === "data" && next !== "data") cancelBackup();
+  currentScreen = next;
+  SKUI.theme(next === "settings" ? $("theme").value : state.config.theme);
+  for (const id of ["dashboard", "settings", "profiles-screen", "profile-editor", "analytics", "data"]) $(id).hidden = next !== id;
+  $("options").hidden = panel || next !== "dashboard";
+  $("back").hidden = next === "dashboard" || (next === "profiles-screen" && !state.activeProfileId);
+  $("title").textContent = next === "settings" ? "Настройки" : "Shorts Killer";
+  if (next === "profiles-screen") renderProfileList();
+  if (panel) {
+    for (const button of $("panel-nav").querySelectorAll("button")) {
+      button.setAttribute("aria-current", button.dataset.screen === next ||
+        (next === "profile-editor" && button.dataset.screen === "profiles-screen") ? "page" : "false");
+    }
+    if (next === "analytics") renderAnalytics();
+    if (next === "data") {
+      $("retention-days").value = state.retentionDays ?? "";
+      renderData();
+      updateDataInfo().catch(error => message(error.message));
+    }
+  }
 }
-async function run(task) {
+async function run(task, clear = true) {
   if (busy) return;
   busy = true;
-  message();
+  if (clear) message();
   try { await task(); } catch (e) { message(e.message); }
   finally { busy = false; }
 }
-const credentials = () => ({ botToken: $("token").value.trim(), chatId: $("chat").value.trim() });
-$("options").onclick = () => run(async () => { await refresh(true); screen(true); });
-$("back").onclick = () => run(async () => { screen(false); await refresh(); });
-for (const b of modes) b.onclick = () => run(async () => {
-  state = (await rpc("save", { patch: { mode: b.dataset.mode } })).state;
-  render();
+const noticeFields = Object.fromEntries(Object.entries(SKEvents.labels).map(([key, title]) => {
+  const label = document.createElement("label");
+  const field = document.createElement("select");
+  field.className = "sk-field";
+  field.append(new Option("Выключено", "off"), new Option("На YouTube", "site"),
+    new Option("Системное", "system"));
+  label.append(title, field);
+  $("notice-settings").append(label);
+  field.onchange = updateNoticePermission;
+  return [key, field];
+}));
+async function updateNoticePermission() {
+  const requested = Object.values(noticeFields).some(field => field.value === "system");
+  const allowed = requested && await chrome.permissions.contains({ permissions: ["notifications"] });
+  const waiting = requested && !allowed;
+  $("allow-notices").hidden = !waiting;
+  const denied = allowed && await chrome.notifications?.getPermissionLevel() === "denied";
+  $("notice-permission").textContent = waiting ? "Системные уведомления требуют разрешения браузера." :
+    denied ? "Системные уведомления заблокированы в браузере или ОС." : "";
+}
+$("allow-notices").onclick = async () => {
+  try { await chrome.permissions.request({ permissions: ["notifications"] }); }
+  catch { message("Браузер не выдал разрешение на системные уведомления."); }
+  finally { await updateNoticePermission(); }
+};
+function updateTelegramFields() {
+  $("telegram-weekly").disabled = !$("telegram-enabled").checked;
+  $("report").disabled = !$("telegram-enabled").checked;
+}
+$("telegram-enabled").onchange = updateTelegramFields;
+const credentials = () => ({
+  botToken: $("token").value.trim(), chatId: $("chat").value.trim(),
+  enabled: $("telegram-enabled").checked, weekly: $("telegram-weekly").checked
+});
+$("theme").onchange = () => SKUI.theme($("theme").value);
+$("options").onclick = () => run(async () => { await refresh(true); screen("settings"); });
+$("back").onclick = () => run(async () => {
+  screen(currentScreen === "profile-editor" ? "profiles-screen" : "dashboard");
+  await refresh();
+  if (currentScreen === "profiles-screen") renderProfileList();
 });
 $("settings").onsubmit = e => {
   e.preventDefault();
   run(async () => {
-    const patch = {
-      dailyLimit: $("limit").valueAsNumber, timerSeconds: $("timer").valueAsNumber,
-      strictLimit: $("strict").checked, hideShortsEverywhere: $("hide").checked
-    };
-    state = (await rpc("save", { patch, telegram: credentials() })).state;
+    const patch = { theme: $("theme").value };
+    const notificationSettings = Object.fromEntries(Object.entries(noticeFields).map(([key, field]) => [key, field.value]));
+    state = (await rpc("save", { patch, telegram: credentials(), notificationSettings })).state;
     render();
-    screen(false);
+    screen("dashboard");
   });
 };
 $("export").onclick = () => run(async () => {
   await refresh();
-  if (!Object.keys(state.days).length) return message("Пока нет записей о Shorts.");
+  const from = $("export-from").value;
+  const to = $("export-to").value;
+  const report = SKAnalytics.report(state, from || to ? { from, to } : { all: true });
+  if (!report.days.length) return message("За выбранный период нет записей о Shorts.");
   const a = document.createElement("a");
-  a.download = "shorts-killer-" + SK.dateKey() + ".csv";
-  a.href = URL.createObjectURL(new Blob([SK.csv(state)], { type: "text/csv;charset=utf-8" }));
+  a.download = "shorts-killer-" + (from ? from + "_" + to : SK.dateKey()) + ".csv";
+  a.href = URL.createObjectURL(new Blob([SKAnalytics.csv(report)], { type: "text/csv;charset=utf-8" }));
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 $("report").onclick = () => run(async () => {
-  const { botToken, chatId } = credentials();
-  if (!/^\d+:[\w-]+$/.test(botToken) || !chatId) return message("Проверь токен бота и Chat ID.");
-  await refresh();
-  const day = SK.dateKey(), row = state.days[day];
-  const text = ["Shorts Killer · " + day, "Время воспроизведения — " + SK.duration(SK.total(row, "ms")),
-    "Открытия — " + $("attempts").textContent, "Разрешено — " + SK.used(state, day),
-    "Блокировки — " + SK.total(row, "blocks"), "Текущий режим — " + SK.labels[state.config.mode]].join("\n");
   message("Отправка…");
-  try {
-    const res = await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text }), signal: AbortSignal.timeout(10000)
-    });
-    if (!res.ok || !(await res.json()).ok) throw new Error();
-    message("Отчёт отправлен");
-  } catch { message("Не удалось отправить. Проверь подключение, токен и Chat ID."); }
+  await rpc("sendReport", { period: $("report-period").value });
+  message("Отчёт отправлен");
 });
-run(() => refresh());
+$("delete-telegram").onclick = () => run(async () => {
+  state = (await rpc("save", { telegram: { enabled: false, botToken: "", chatId: "", weekly: false } })).state;
+  $("token").value = "";
+  $("chat").value = "";
+  $("telegram-enabled").checked = false;
+  $("telegram-weekly").checked = false;
+  $("weekly-status").textContent = "";
+  updateTelegramFields();
+  render();
+  message("Реквизиты удалены.");
+});
 setInterval(() => {
-  if (!busy && !expanded && !document.hidden && !document.activeElement?.closest("#chart")) {
-    run(() => refresh());
+  if (!busy && !document.hidden && !document.activeElement?.closest(".sk-chart,#calendar-days")) {
+    run(() => refresh(), false);
   }
 }, 5000);
