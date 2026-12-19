@@ -42,6 +42,15 @@ withProfile(async tmp => {
     const state = await send("read");
     assert.equal(state.legacy[day].grants, 2);
     installCurrent(extension);
+    // При копировании файлов новое окно уже доступно, а фоновый процесс ещё работает на 0.9.0.
+    const mixed = await popup.context().newPage();
+    await mixed.goto(url);
+    await mixed.waitForFunction(() => document.getElementById("status").textContent);
+    assert.match(await mixed.getByRole("status").textContent(), /Перезагрузи Shorts Killer/);
+    const saved = await send("read");
+    assert.deepEqual(saved.config, state.config);
+    assert.deepEqual(saved.legacy, state.legacy);
+    await mixed.close();
     const updated = popup.context().waitForEvent("serviceworker", {
       predicate: worker => worker.url().endsWith("/worker.js"), timeout: 10000
     });

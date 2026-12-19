@@ -54,6 +54,9 @@ function render() {
 }
 async function refresh(fields = false) {
   const r = await rpc("read");
+  if (!Array.isArray(r.state?.profiles)) {
+    throw new Error("Перезагрузи Shorts Killer на странице расширений, затем открой его снова.");
+  }
   state = r.state;
   if (fields) {
     const c = state.config;

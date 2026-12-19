@@ -5,7 +5,7 @@ All notable changes to **Shorts Killer** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - pre-release, 2026-12-19
+## [1.0.0] - 2026-12-19
 
 ### Added
 
@@ -19,10 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Count a view once at three seconds of active playback and share daily consumption across tabs and profiles.
 - Preserve 0.9.0 permissions as separate historical counters during migration.
 
+### Fixed
+
+- Show a reload instruction when the 1.0.0 popup is opened before the 0.9.0 background worker has been reloaded.
+
 ### Verification
 
 - Verified installation from the local ZIP and both daily limits on a controlled player in Edge.
-- The full manual browser matrix remains open. See [TESTING.md](TESTING.md).
+- Verified in Edge that reloading an unpacked 0.9.0 installation preserves the extension ID, configuration and history. See [TESTING.md](TESTING.md).
 
 ## [0.9.0] - 2026-12-18
 
